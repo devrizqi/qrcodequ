@@ -1,0 +1,36 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: qrcodequ_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-qrcodequ}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-qrcodequ_strong_password_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-qrcodequ}
+    volumes:
+      - qrcodequ_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-qrcodequ} -d ${POSTGRES_DB:-qrcodequ}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qrcodequ_app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-qrcodequ}:${POSTGRES_PASSWORD:-qrcodequ_strong_password_change_me}@db:5432/${POSTGRES_DB:-qrcodequ}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-replace-with-a-long-random-secret-key-min-32-chars}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3090}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "127.0.0.1:${APP_PORT:-3090}:3000"
+
+volumes:
+  qrcodequ_pgdata:
