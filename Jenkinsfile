@@ -10,7 +10,7 @@ pipeline {
         POSTGRES_DB         = 'qrcodequ'
         POSTGRES_PASSWORD   = credentials('qrcodequ-db-password')
         AUTH_SECRET         = credentials('qrcodequ-auth-secret')
-        NEXT_PUBLIC_APP_URL = 'https://devrizqi.my.id'
+        NEXT_PUBLIC_APP_URL = 'https://qrcodequ.devrizqi.my.id'
         COOKIE_SECURE       = 'true'
     }
 
